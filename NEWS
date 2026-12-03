@@ -1,4 +1,9 @@
 coming in the next release:
+    *   Add ``feedparser.prepare_link_view(data, *, base, origins)`` and
+        ``feedparser.LinkView`` to build a trust-aware, versioned view of
+        Atom/RSS links and HTML anchors. Origin allowlist changes via
+        ``LinkView.set_origin()`` are applied without re-parsing the XML,
+        and each ``snapshot()`` is a consistent, immutable copy.
     *   Add ``feedparser.parse(..., atom_withdrawals=True)`` to strictly parse
         Atom 1.0 documents and recognize tombstone ``deleted-entry``
         withdrawals, and add ``feedparser.AdvisoryStore`` to durably record

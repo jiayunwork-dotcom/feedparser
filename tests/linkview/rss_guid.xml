@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Description: Link view RSS text links, permalink GUID fallback, and anchors.
+This file is consumed by tests/test_link_view.py.
+-->
+<rss version="2.0">
+  <channel>
+    <title>RSS link view fixture</title>
+    <link>https://reader.example.org/feed.xml</link>
+    <description>RSS channel description with <a href="channel-rel">channel relative</a>.</description>
+
+    <item>
+      <title>Link and permalink GUID</title>
+      <link>https://link.example.org/post/1</link>
+      <guid isPermaLink="true">https://guid.example.org/guid/1</guid>
+      <description><![CDATA[<a href="desc-rel">relative description link</a>
+        <a href="https://desc.example.org/absolute">absolute description link</a>]]></description>
+      <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/">
+        <![CDATA[<p>Body <a href="body-rel">body relative</a></p>]]>
+      </content:encoded>
+    </item>
+
+    <item>
+      <title>GUID only</title>
+      <guid>https://guid.example.org/guid/2</guid>
+      <description>Plain text description.</description>
+    </item>
+
+    <item>
+      <title>Non-permalink GUID</title>
+      <guid isPermaLink="false">https://guid.example.org/not-a-permalink</guid>
+    </item>
+
+    <item>
+      <title>Denied GUID</title>
+      <guid>https://denied-guid.example.org/g</guid>
+    </item>
+
+    <item>
+      <title>Denied link and allowed GUID</title>
+      <link>https://denied-link.example.org/post/5</link>
+      <guid isPermaLink="true">https://guid.example.org/guid/5</guid>
+    </item>
+  </channel>
+</rss>

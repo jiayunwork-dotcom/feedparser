@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Description: Genuinely ill-formed RSS (a bare ampersand in element text)
+that the strict parser rejects and the loose parser recovers. The link
+view must build from the loose parser's data only. Consumed by
+tests/test_link_view.py.
+-->
+<rss version="2.0">
+  <channel>
+    <title>Illformed feed</title>
+    <link>https://reader.example.org/feed.xml</link>
+    <item>
+      <title>Broken item &amp; friends</title>
+      <link>https://link.example.org/broken</link>
+      <guid>https://guid.example.org/broken</guid>
+      <description><a href="https://link.example.org/anchor">anchor</a> Tom & Jerry</description>
+    </item>
+  </channel>
+</rss>

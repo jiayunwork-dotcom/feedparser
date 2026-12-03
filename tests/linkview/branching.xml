@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Description: Link view xml:base branch, recovery, sibling, and HTML base fixtures.
+This file is consumed by tests/test_link_view.py; it is not part of
+tests/runtests.py's dynamic fixture discovery.
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://feed.example.org/feed/">
+  <title>Branch fixture</title>
+  <link href="feed-alt" rel="alternate" type="text/html"/>
+  <link href="https://allowed.example.org/feed-top" rel="alternate" type="text/html"/>
+  <link href="https://denied.example.org/feed-denied" rel="alternate" type="text/html"/>
+  <link href="https://feed.example.org/feed-self" rel="self" type="application/atom+xml"/>
+
+  <entry>
+    <title>Default branch</title>
+    <id>urn:example:default</id>
+    <link href="entry-alt" rel="alternate" type="text/html"/>
+    <summary>See <a href="sum-local">local</a> and <a href="https://allowed.example.org/anchor">allowed</a>.</summary>
+  </entry>
+
+  <entry xml:base="https://denied.example.org/branch/">
+    <title>Denied branch</title>
+    <id>urn:example:denied</id>
+    <link href="branch-link" rel="alternate" type="text/html"/>
+    <link xml:base="https://allowed.example.org/recovered/" href="recovered-link"
+          rel="alternate" type="text/html"/>
+    <summary>Branch <a href="branch-anchor">x</a>
+      and <a href="https://allowed.example.org/branch-allowed">kept</a>.</summary>
+  </entry>
+
+  <entry xml:base="https://user@denied.example.org/u/">
+    <title>Userinfo branch</title>
+    <id>urn:example:userinfo</id>
+    <link href="u-link" rel="alternate" type="text/html"/>
+    <summary><a href="u-anchor">u</a></summary>
+  </entry>
+
+  <entry xml:base="sub/">
+    <title>Relative base chain</title>
+    <id>urn:example:relative</id>
+    <link href="chain-link" rel="alternate" type="text/html"/>
+  </entry>
+
+  <entry>
+    <title>HTML base ignored</title>
+    <id>urn:example:htmlbase</id>
+    <link href="htmlbase-entry" rel="alternate" type="text/html"/>
+    <content type="application/xhtml+xml">
+      <div xmlns="http://www.w3.org/1999/xhtml">
+        <base href="https://htmlbase.example.org/"/>
+        <a href="html-test">html test</a>
+      </div>
+    </content>
+  </entry>
+
+  <entry>
+    <title>Sibling after</title>
+    <id>urn:example:sibling</id>
+    <link href="after-link" rel="alternate" type="text/html"/>
+  </entry>
+</feed>
