@@ -1,0 +1,8 @@
+<!--
+Description: an entry without an updated element is rejected
+-->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>urn:example:no-updated</id>
+  </entry>
+</feed>

@@ -29,6 +29,7 @@ from .api import parse
 from .datetimes import registerDateHandler
 from .exceptions import *
 from .util import FeedParserDict
+from .withdrawals import AdvisoryStore
 
 __author__ = 'Kurt McKee <contactme@kurtmckee.org>'
 __license__ = 'BSD 2-clause'

@@ -121,22 +121,19 @@ def _build_urllib2_request(url, agent, accept_header, etag, modified, referrer, 
     return request
 
 
-def get(url, etag=None, modified=None, agent=None, referrer=None, handlers=None, request_headers=None, result=None):
-    if handlers is None:
-        handlers = []
-    elif not isinstance(handlers, list):
-        handlers = [handlers]
-    if request_headers is None:
-        request_headers = {}
+def _sanitize_url(url):
+    """Return a ``(url, auth)`` tuple ready for use in an HTTP request.
+
+    The ``feed:`` URI scheme is translated, inline user:password
+    credentials are moved into a Basic auth value, and the URL is
+    converted to IDN and percent-quoted where necessary.
+    """
 
     # Deal with the feed URI scheme
     if url.startswith('feed:http'):
         url = url[5:]
     elif url.startswith('feed:'):
         url = 'http:' + url[5:]
-    if not agent:
-        from . import USER_AGENT
-        agent = USER_AGENT
     # Test for inline user:password credentials for HTTP basic auth
     auth = None
     if not url.startswith('ftp:'):
@@ -162,7 +159,51 @@ def get(url, etag=None, modified=None, agent=None, referrer=None, handlers=None,
             bits.append(urllib.parse.quote(c))
         else:
             bits.append(c)
-    url = ''.join(bits)
+    return ''.join(bits), auth
+
+
+def _decompress(headers, data):
+    """Decompress *data* according to the Content-Encoding in *headers*.
+
+    The original data is returned unchanged when no supported content
+    encoding is present. :exc:`ValueError` is raised when the data
+    cannot be decompressed; the original exception is available as the
+    ``__cause__`` of the error.
+    """
+
+    content_encoding = (headers or {}).get('content-encoding', '')
+    # if feed is gzip-compressed, decompress it
+    if data and 'gzip' in content_encoding:
+        try:
+            return gzip.GzipFile(fileobj=io.BytesIO(data)).read()
+        except (EOFError, IOError, struct.error) as error:
+            # IOError can occur if the gzip header is bad.
+            # struct.error can occur if the data is damaged.
+            raise ValueError('gzip-compressed data could not be decompressed') from error
+    elif data and 'deflate' in content_encoding:
+        try:
+            return zlib.decompress(data)
+        except zlib.error:
+            try:
+                # The data may have no headers and no checksum.
+                return zlib.decompress(data, -15)
+            except zlib.error as error:
+                raise ValueError('deflate-compressed data could not be decompressed') from error
+    return data
+
+
+def get(url, etag=None, modified=None, agent=None, referrer=None, handlers=None, request_headers=None, result=None):
+    if handlers is None:
+        handlers = []
+    elif not isinstance(handlers, list):
+        handlers = [handlers]
+    if request_headers is None:
+        request_headers = {}
+    if not agent:
+        from . import USER_AGENT
+        agent = USER_AGENT
+
+    url, auth = _sanitize_url(url)
 
     # try to open with urllib2 (to use optional headers)
     request = _build_urllib2_request(url, agent, ACCEPT_HEADER, etag, modified, referrer, auth, request_headers)
@@ -175,30 +216,20 @@ def get(url, etag=None, modified=None, agent=None, referrer=None, handlers=None,
     # lowercase all of the HTTP headers for comparisons per RFC 2616
     result['headers'] = {k.lower(): v for k, v in f.headers.items()}
 
-    # if feed is gzip-compressed, decompress it
-    if data and 'gzip' in result['headers'].get('content-encoding', ''):
+    # if feed is compressed, decompress it
+    if data and ('gzip' in result['headers'].get('content-encoding', '')
+                 or 'deflate' in result['headers'].get('content-encoding', '')):
         try:
-            data = gzip.GzipFile(fileobj=io.BytesIO(data)).read()
-        except (EOFError, IOError, struct.error) as e:
-            # IOError can occur if the gzip header is bad.
-            # struct.error can occur if the data is damaged.
+            data = _decompress(result['headers'], data)
+        except ValueError as error:
+            cause = error.__cause__
             result['bozo'] = True
-            result['bozo_exception'] = e
-            if isinstance(e, struct.error):
+            result['bozo_exception'] = cause if cause is not None else error
+            if isinstance(cause, struct.error):
                 # A gzip header was found but the data is corrupt.
                 # Ideally, we should re-request the feed without the
                 # 'Accept-encoding: gzip' header, but we don't.
                 data = None
-    elif data and 'deflate' in result['headers'].get('content-encoding', ''):
-        try:
-            data = zlib.decompress(data)
-        except zlib.error:
-            try:
-                # The data may have no headers and no checksum.
-                data = zlib.decompress(data, -15)
-            except zlib.error as e:
-                result['bozo'] = True
-                result['bozo_exception'] = e
 
     # save HTTP headers
     if 'etag' in result['headers']:

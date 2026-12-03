@@ -1,0 +1,12 @@
+<!--
+Header:      ETag: "advisory-v1"
+Description: Atom 1.0 withdrawals document served with an ETag
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:at="http://purl.org/atompub/tombstones/1.0">
+  <entry>
+    <id>urn:example:etag-1</id>
+    <updated>2026-02-01T00:00:00Z</updated>
+    <title>ETag advisory</title>
+  </entry>
+  <at:deleted-entry ref="urn:example:etag-2" when="2026-02-02T00:00:00Z"/>
+</feed>

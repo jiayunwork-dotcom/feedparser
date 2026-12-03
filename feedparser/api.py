@@ -149,7 +149,7 @@ StrictFeedParser = type(
 )
 
 
-def parse(url_file_stream_or_string, etag=None, modified=None, agent=None, referrer=None, handlers=None, request_headers=None, response_headers=None, resolve_relative_uris=None, sanitize_html=None):
+def parse(url_file_stream_or_string, etag=None, modified=None, agent=None, referrer=None, handlers=None, request_headers=None, response_headers=None, resolve_relative_uris=None, sanitize_html=None, atom_withdrawals=False):
     """Parse a feed from a URL, file, stream, or string.
 
     :param url_file_stream_or_string:
@@ -165,6 +165,10 @@ def parse(url_file_stream_or_string, etag=None, modified=None, agent=None, refer
         When a URL is not passed the feed location to use in relative URL
         resolution should be passed in the ``Content-Location`` response header
         (see ``response_headers`` below).
+
+        When ``atom_withdrawals`` is enabled only Atom 1.0 document bytes
+        and HTTP(S) URLs are accepted; anything else raises
+        :exc:`ValueError`.
 
     :param str etag: HTTP ``ETag`` request header.
     :param modified: HTTP ``Last-Modified`` request header.
@@ -193,8 +197,27 @@ def parse(url_file_stream_or_string, etag=None, modified=None, agent=None, refer
         what you are doing!  Defaults to the value of
         :data:`feedparser.SANITIZE_HTML`, which is ``True``.
 
+    :param bool atom_withdrawals:
+        Should Atom 1.0 tombstone withdrawals be recognized? When enabled,
+        the input must be Atom 1.0 document bytes or an HTTP(S) URL;
+        redirects are refused and only 200 responses are parsed (a 304
+        response to a conditional request returns two empty lists). The
+        result gains a ``withdrawals`` list of ``{"ref": id, "when":
+        timestamp}`` dicts in document order, alongside the usual
+        ``entries``. Invalid input raises :exc:`ValueError`. Defaults to
+        ``False``.
+
     :return: A :class:`FeedParserDict`.
     """
+
+    if atom_withdrawals:
+        from .withdrawals import parse_withdrawals
+        return parse_withdrawals(
+            url_file_stream_or_string,
+            etag=etag,
+            agent=agent,
+            request_headers=request_headers,
+        )
 
     if not agent or sanitize_html is None or resolve_relative_uris is None:
         import feedparser

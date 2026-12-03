@@ -1,0 +1,18 @@
+<!--
+Description: Atom 1.0 feed with two entries and one tombstone withdrawal
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:at="http://purl.org/atompub/tombstones/1.0">
+  <title>Advisories</title>
+  <entry>
+    <id>urn:example:adv-1</id>
+    <updated>2026-01-01T00:00:00Z</updated>
+    <title>First advisory</title>
+    <summary>The first advisory body.</summary>
+  </entry>
+  <at:deleted-entry ref="urn:example:adv-2" when="2026-01-02T03:04:05Z"/>
+  <entry>
+    <id>urn:example:adv-3</id>
+    <updated>2026-01-03T06:07:08Z</updated>
+    <title>Third advisory</title>
+  </entry>
+</feed>

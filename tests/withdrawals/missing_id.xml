@@ -1,0 +1,8 @@
+<!--
+Description: an entry without an id is rejected
+-->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <updated>2026-06-01T00:00:00Z</updated>
+  </entry>
+</feed>

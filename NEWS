@@ -1,4 +1,8 @@
 coming in the next release:
+    *   Add ``feedparser.parse(..., atom_withdrawals=True)`` to strictly parse
+        Atom 1.0 documents and recognize tombstone ``deleted-entry``
+        withdrawals, and add ``feedparser.AdvisoryStore`` to durably record
+        active and withdrawn advisories per subscription.
 
 6.0.14 - 30 July 2026
     *   Upgrade to feedparser-sgmllib 2.0.0. (#585)

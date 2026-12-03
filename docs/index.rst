@@ -18,6 +18,7 @@ implied warranties.  See :ref:`the documentation license <license>` for more det
    basic
    advanced
    http
+   atom-withdrawals
    annotated-examples
    history
    reference

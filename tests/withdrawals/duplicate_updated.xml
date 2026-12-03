@@ -1,0 +1,10 @@
+<!--
+Description: an entry with two updated elements is rejected
+-->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>urn:example:dup-updated</id>
+    <updated>2026-06-04T00:00:00Z</updated>
+    <updated>2026-06-05T00:00:00Z</updated>
+  </entry>
+</feed>

@@ -1,0 +1,9 @@
+<!--
+Description: an updated timestamp with impossible fields is rejected
+-->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>urn:example:impossible</id>
+    <updated>2026-13-40T25:61:61Z</updated>
+  </entry>
+</feed>

@@ -1,0 +1,6 @@
+<!--
+Description: a deleted-entry without a ref is rejected
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:at="http://purl.org/atompub/tombstones/1.0">
+  <at:deleted-entry when="2026-06-07T00:00:00Z"/>
+</feed>

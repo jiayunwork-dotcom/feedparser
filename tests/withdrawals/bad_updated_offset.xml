@@ -1,0 +1,9 @@
+<!--
+Description: an updated timestamp that is not UTC YYYY-MM-DDTHH:MM:SSZ is rejected
+-->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>urn:example:offset</id>
+    <updated>2026-06-06T00:00:00+00:00</updated>
+  </entry>
+</feed>

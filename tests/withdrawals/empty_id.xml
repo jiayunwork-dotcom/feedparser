@@ -1,0 +1,9 @@
+<!--
+Description: an entry with a whitespace-only id is rejected
+-->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>   </id>
+    <updated>2026-06-03T00:00:00Z</updated>
+  </entry>
+</feed>

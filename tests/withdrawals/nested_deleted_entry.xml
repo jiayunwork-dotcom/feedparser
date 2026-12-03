@@ -1,0 +1,12 @@
+<!--
+Description: a deleted-entry nested inside an entry is not a withdrawal
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:at="http://purl.org/atompub/tombstones/1.0">
+  <entry>
+    <id>urn:example:outer</id>
+    <updated>2026-05-01T00:00:00Z</updated>
+    <title>Outer entry</title>
+    <at:deleted-entry ref="urn:example:nested" when="2026-05-02T00:00:00Z"/>
+  </entry>
+  <at:deleted-entry ref="urn:example:direct" when="2026-05-03T00:00:00Z"/>
+</feed>

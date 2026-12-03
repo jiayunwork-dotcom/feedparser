@@ -1,0 +1,21 @@
+<!--
+Description: records for the same id interleaved in one document
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:at="http://purl.org/atompub/tombstones/1.0">
+  <entry>
+    <id>urn:example:same</id>
+    <updated>2026-03-01T00:00:00Z</updated>
+    <title>First in document</title>
+  </entry>
+  <at:deleted-entry ref="urn:example:same" when="2026-03-01T00:00:00Z"/>
+  <entry>
+    <id>urn:example:pair</id>
+    <updated>2026-03-02T00:00:00Z</updated>
+    <title>Earlier</title>
+  </entry>
+  <entry>
+    <id>urn:example:pair</id>
+    <updated>2026-03-03T00:00:00Z</updated>
+    <title>Later</title>
+  </entry>
+</feed>

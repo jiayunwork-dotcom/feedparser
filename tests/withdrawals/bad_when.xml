@@ -1,0 +1,6 @@
+<!--
+Description: a when that is not UTC YYYY-MM-DDTHH:MM:SSZ is rejected
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:at="http://purl.org/atompub/tombstones/1.0">
+  <at:deleted-entry ref="urn:example:bad-when" when="2026-06-09 00:00:00"/>
+</feed>

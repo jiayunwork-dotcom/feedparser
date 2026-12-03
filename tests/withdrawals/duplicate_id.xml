@@ -1,0 +1,10 @@
+<!--
+Description: an entry with two id elements is rejected
+-->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>urn:example:dup</id>
+    <id>urn:example:dup-again</id>
+    <updated>2026-06-02T00:00:00Z</updated>
+  </entry>
+</feed>

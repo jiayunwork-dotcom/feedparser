@@ -1,0 +1,23 @@
+<!--
+Description: entry ids are whitespace-stripped and case-sensitive
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:at="http://purl.org/atompub/tombstones/1.0">
+  <entry>
+    <id>
+      urn:example:padded
+    </id>
+    <updated>2026-04-01T00:00:00Z</updated>
+    <title>Padded id</title>
+  </entry>
+  <entry>
+    <id>urn:example:Case</id>
+    <updated>2026-04-02T00:00:00Z</updated>
+    <title>Upper</title>
+  </entry>
+  <entry>
+    <id>urn:example:case</id>
+    <updated>2026-04-03T00:00:00Z</updated>
+    <title>Lower</title>
+  </entry>
+  <at:deleted-entry ref="  urn:example:spaced  " when="2026-04-04T00:00:00Z"/>
+</feed>
