@@ -149,7 +149,7 @@ StrictFeedParser = type(
 )
 
 
-def parse(url_file_stream_or_string, etag=None, modified=None, agent=None, referrer=None, handlers=None, request_headers=None, response_headers=None, resolve_relative_uris=None, sanitize_html=None, atom_withdrawals=False):
+def parse(url_file_stream_or_string, etag=None, modified=None, agent=None, referrer=None, handlers=None, request_headers=None, response_headers=None, resolve_relative_uris=None, sanitize_html=None, atom_withdrawals=False, capture=None):
     """Parse a feed from a URL, file, stream, or string.
 
     :param url_file_stream_or_string:
@@ -207,8 +207,32 @@ def parse(url_file_stream_or_string, etag=None, modified=None, agent=None, refer
         ``entries``. Invalid input raises :exc:`ValueError`. Defaults to
         ``False``.
 
+    :param capture:
+        A local filesystem path enabling forensic capture mode. When given
+        with an HTTP(S) *url*, the final 200 response's final URL, original
+        response headers, and undecoded body are archived at this path
+        (written atomically), the layered ``Content-Encoding`` is decoded
+        strictly, and the returned result additionally contains
+        ``wire_sha256`` and ``decoded_sha256``. Replay an archive with
+        :func:`feedparser.parse_capture`. Collection, decoding, or parse
+        failures raise :exc:`ValueError`; local archive I/O errors raise
+        :exc:`OSError`. When ``capture`` is omitted the historical
+        call behavior is unchanged.
+
     :return: A :class:`FeedParserDict`.
     """
+
+    if capture is not None:
+        from .capture import collect_capture
+        return collect_capture(
+            url_file_stream_or_string,
+            capture,
+            agent=agent,
+            referrer=referrer,
+            request_headers=request_headers,
+            resolve_relative_uris=resolve_relative_uris,
+            sanitize_html=sanitize_html,
+        )
 
     if atom_withdrawals:
         from .withdrawals import parse_withdrawals
@@ -246,6 +270,24 @@ def parse(url_file_stream_or_string, etag=None, modified=None, agent=None, refer
 
     if not data:
         return result
+
+    return _parse_bytes(
+        data,
+        result,
+        response_headers,
+        resolve_relative_uris,
+        sanitize_html,
+    )
+
+
+def _parse_bytes(data, result, response_headers, resolve_relative_uris, sanitize_html):
+    """Run encoding conversion and the SAX/loose feed parsers over *data*.
+
+    *result* is the :class:`FeedParserDict` that will be returned; callers
+    may pre-seed keys such as ``href`` (the final URL after redirects)
+    before calling. This is the shared document pipeline used by both
+    :func:`parse` and the forensic capture module.
+    """
 
     # overwrite existing headers using response_headers
     result['headers'].update(response_headers or {})
@@ -298,3 +340,42 @@ def parse(url_file_stream_or_string, etag=None, modified=None, agent=None, refer
     result['version'] = result['version'] or feedparser.version
     result['namespaces'] = feedparser.namespaces_in_use
     return result
+
+
+def parse_parsed_bytes(data, response_headers=None, href='',
+                       resolve_relative_uris=None, sanitize_html=None):
+    """Parse already-retrieved and decompressed feed *data* bytes.
+
+    This is the entry point shared by forensic capture collection and
+    archive replay. *response_headers* is a lowercase-keyed mapping of the
+    archived response headers (notably ``content-type`` and
+    ``content-location``); *href* is the archived final URL and seeds the
+    base URI used for relative link resolution.
+    """
+
+    import feedparser
+
+    if sanitize_html is None:
+        sanitize_html = feedparser.SANITIZE_HTML
+    if resolve_relative_uris is None:
+        resolve_relative_uris = feedparser.RESOLVE_RELATIVE_URIS
+
+    result = FeedParserDict(
+        bozo=False,
+        entries=[],
+        feed=FeedParserDict(),
+        headers={},
+    )
+    if href:
+        result['href'] = href
+    return _parse_bytes(
+        data,
+        result,
+        response_headers,
+        resolve_relative_uris,
+        sanitize_html,
+    )
+
+
+# Forensic capture/replay (see feedparser.capture and feedparser.parse_capture).
+from .capture import parse_capture  # noqa: E402,F401

@@ -3,6 +3,14 @@ coming in the next release:
         Atom 1.0 documents and recognize tombstone ``deleted-entry``
         withdrawals, and add ``feedparser.AdvisoryStore`` to durably record
         active and withdrawn advisories per subscription.
+    *   Add forensic capture mode: ``feedparser.parse(url, capture=path)``
+        archives the final 200 response's final URL, original response headers,
+        and undecoded wire body (atomically), decodes ordered multi-layer
+        ``Content-Encoding`` tables (``gzip``/``deflate``, zlib or raw),
+        enforces a 16 MiB streaming cap on the wire body and every layer, and
+        returns ``wire_sha256``/``decoded_sha256``. ``feedparser.parse_capture(path)``
+        replays an archive offline using its final URL, ``Content-Location``
+        and ``Content-Type``.
 
 6.0.14 - 30 July 2026
     *   Upgrade to feedparser-sgmllib 2.0.0. (#585)
